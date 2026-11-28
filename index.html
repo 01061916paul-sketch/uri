@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unplug｜客戶見證</title>
+<meta name="description" content="Unplug 學員見證：影片、成果數字與真實截圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Instrument+Serif:ital@1&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scrollcraft.css">
+<style>
+  /* ============================================================
+     Token：取自藍天巨岩海報
+     藍天由深到淺、岩塊近黑帶藍、岩頂暖色受光、白色瑞士無襯線字
+     ============================================================ */
+  :root {
+    /* 淺藍到淺灰的霧面天空，不到全白 */
+    --sky-0: #c4d4e3;  --sky-1: #d4dee8;  --sky-2: #e1e6eb;  --sky-3: #dcdfe4;
+    --sun: #efd2ad;
+    --sc-canvas: #d6dfe8;
+    --sc-ink: #13202f;
+    --sc-ink-soft: #4b5868;
+    --sc-accent: #13202f;
+    --sc-accent-ink: #ffffff;
+
+    /* 字型：中文正黑體＋宋體穿插；英文瑞士無襯線，強調處用斜體 */
+    --hei: "Microsoft JhengHei", "微軟正黑體", "Noto Sans TC", "PingFang TC", sans-serif;
+    --song: "Noto Serif TC", "Songti TC", "STSong", serif;
+    --grot: "Inter Tight", "Helvetica Neue", Arial, var(--hei);
+    --ital: "Instrument Serif", Georgia, serif;
+    --sc-font-display: var(--hei);
+    --sc-font-text: var(--hei);
+
+    --ink-2: rgba(19,32,47,.70);
+    --ink-3: rgba(19,32,47,.48);
+    --radius: 22px;
+    --max: 1120px;
+    --spring: cubic-bezier(.34, 1.56, .64, 1);
+    --fog: cubic-bezier(.16, 1, .3, 1);
+  }
+  body { background: var(--sc-canvas); line-height: 1.75; letter-spacing: .01em; }
+  img { height: auto; }
+  main { position: relative; z-index: 1; }
+  .wrap { width: min(var(--max), 100% - 32px); margin-inline: auto; }
+  .ital { font-family: var(--ital); font-style: italic; font-weight: 400; letter-spacing: 0; }
+  .cap { font: 500 11px/1.45 var(--grot); letter-spacing: .14em; text-transform: uppercase; }
+
+  /* ---------- 天空氛圍：固定底層，隨捲動由高空往地平線移動 ---------- */
+  .sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; --scroll: 0; }
+  .sky::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -20%; height: 200%;
+    background: linear-gradient(180deg, var(--sky-0) 0%, var(--sky-1) 24%, var(--sky-2) 50%, #e4e6e9 72%, var(--sky-3) 100%);
+    transform: translate3d(0, calc(var(--scroll) * -18%), 0);
+  }
+  .sky .haze { /* 地平線附近的暖色受光霧 */
+    position: absolute; left: -20%; right: -20%; bottom: -30%; height: 70%;
+    background: radial-gradient(50% 50% at 30% 60%, rgba(239,210,173,.26), transparent 70%);
+    filter: blur(20px);
+    transform: translate3d(0, calc(var(--scroll) * -18vh), 0);
+  }
+  .film { opacity: .06 !important; mix-blend-mode: multiply; }
+  .sky .vig { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(70,90,115,.14) 100%); }
+
+  /* ---------- 細十字角標（海報四角的星芒） ---------- */
+  .spark { position: absolute; width: 22px; height: 22px; pointer-events: none; z-index: 6; }
+  .spark::before, .spark::after { content: ""; position: absolute; border-radius: 1px; }
+  .spark::before { left: 10.5px; top: 0; width: 1px; height: 22px; background: linear-gradient(transparent, #13202f 45%, #13202f 55%, transparent); opacity: .75; }
+  .spark::after { top: 10.5px; left: 0; height: 1px; width: 22px; background: linear-gradient(90deg, transparent, #13202f 45%, #13202f 55%, transparent); opacity: .75; }
+
+  /* ============================================================
+     玻璃：半透明、模糊背後、上緣受光、斜面；會進場彈跳、隨捲動傾斜、跟著游標反光
+     ============================================================ */
+  .glass {
+    position: relative; isolation: isolate;
+    background:
+      linear-gradient(135deg, rgba(255,255,255,.86) 0%, rgba(255,255,255,.60) 40%, rgba(255,255,255,.48) 62%, rgba(255,255,255,.74) 100%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+            backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid rgba(255,255,255,.95);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -1px 0 rgba(19,32,47,.05),
+      0 0 0 1px rgba(19,32,47,.07),
+      0 30px 60px -28px rgba(30,52,80,.38),
+      0 2px 6px -2px rgba(30,52,80,.14);
+    transition: transform 500ms var(--sc-ease-out), box-shadow 500ms var(--sc-ease-out);
+  }
+  /* 游標反光：一塊柔光跟著滑鼠 */
+  .glass::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.75), transparent 55%);
+    opacity: var(--hov, 0); transition: opacity 300ms var(--sc-ease-out);
+  }
+  /* 捲動反光帶：元素往上走時，一道光滑過玻璃 */
+  .glass::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+    background: linear-gradient(105deg, transparent calc(var(--sheen, -30%) - 16%), rgba(255,255,255,.65) var(--sheen, -30%), transparent calc(var(--sheen, -30%) + 16%));
+    mix-blend-mode: soft-light;
+  }
+  /* 進場：從下方浮上來、略放大、回彈一下（用獨立的 translate/scale，不和傾斜互搶） */
+  .pop { opacity: 0; translate: 0 28px; filter: blur(18px) saturate(.5); clip-path: inset(0 0 18% 0 round var(--radius)); transition: opacity 900ms var(--fog), translate 1300ms var(--fog), filter 1300ms var(--fog), clip-path 1300ms var(--fog); transition-delay: var(--d, 0ms); }
+  .pop.is-in { opacity: 1; translate: 0 0; filter: blur(0) saturate(1); clip-path: inset(0 0 0 0 round var(--radius)); }
+  .pop.settled { filter: none; clip-path: none; }
+  /* 滑鼠移上去：玻璃輕輕浮起，不傾斜 */
+  @media (hover: hover) and (pointer: fine) {
+    .stat:hover, .pane:hover, .lead-card:hover, .zion:hover, .quote:hover { transform: translateY(-6px); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(19,32,47,.07), 0 40px 70px -30px rgba(30,52,80,.45); }
+  }
+
+  /* ---------- 頂欄 ---------- */
+  .topbar {
+    position: fixed; z-index: 40; top: 14px; left: 50%; translate: -50% 0;
+    width: min(var(--max), 100% - 24px);
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 9px 9px 22px; border-radius: 999px;
+  }
+  .brand { font: 600 18px/1 var(--grot); letter-spacing: -.02em; }
+  .brand i { font: italic 400 19px/1 var(--ital); letter-spacing: 0; margin-left: 2px; opacity: .85; }
+  .topbar .tag { font: 500 13px/1 var(--hei); letter-spacing: .16em; padding: 11px 16px; border-radius: 999px; background: rgba(19,32,47,.06); border: 1px solid rgba(19,32,47,.10); box-shadow: inset 0 1px 0 rgba(255,255,255,.8); }
+
+  /* ============================================================
+     HERO：巨岩分開，影片從縫隙中打開成滿版
+     --e 由 JS 依捲動寫入（0 → 1）
+     ============================================================ */
+  .hero { position: relative; --e: 0; --y0: 21svh; --s0: .5; }
+  .hero-stage { background: transparent; }
+  .rock { position: absolute; pointer-events: none; will-change: transform; }
+  .rock img { width: 100%; height: auto; display: block; }
+  .rock.tl, .rock.r { filter: drop-shadow(0 36px 40px rgba(30,52,80,.22)); }
+  .rock.tl { left: -14vw; top: -7svh; width: 62vw; z-index: 1; transform: translate3d(calc(var(--e) * -14vw), calc(var(--e) * -30svh), 0) rotate(calc(var(--e) * -3deg)); }
+  .rock.r  { right: -12vw; top: 40svh; width: 46vw; z-index: 1; transform: translate3d(calc(var(--e) * 16vw), calc(var(--e) * -12svh), 0) rotate(calc(var(--e) * 2deg)); }
+  /* 底部寫實岩石：在影片後面，往下滑時下沉並被陽光照亮（陰影圖 → 受光圖） */
+  .rock.b  { left: -4vw; right: -4vw; bottom: -10svh; z-index: 2; transform: translate3d(0, calc(var(--e) * 34svh), 0) scale(calc(1 + var(--e) * .06)); transform-origin: 50% 100%; }
+  .rock.b .lit, .end-rock .lit { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 92%); mask-image: linear-gradient(to bottom, #000 45%, transparent 92%); }
+  .rock.b .lit { opacity: calc(var(--e) * 1.6); }
+
+  .hero-copy { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+  .hero-title {
+    position: absolute; left: max(24px, calc((100vw - var(--max)) / 2)); top: 25svh;
+    transform: translate3d(calc(var(--e) * -6vw), calc(var(--e) * -24svh), 0);
+    opacity: calc(1 - var(--e) * 3.4);
+  }
+  .hero-title .over { display: block; margin-bottom: 14px; font: italic 400 clamp(22px, 2.4vw, 34px)/1 var(--ital); color: var(--ink-2); }
+  .hero-title h1 { margin: 0; font: 500 clamp(46px, 6.6vw, 100px)/1.1 var(--song); letter-spacing: .02em; text-shadow: 0 2px 3px rgba(255,255,255,.7), 0 8px 30px rgba(226,233,240,.95), 0 18px 40px rgba(19,32,47,.12); }
+  .hero-title .over { text-shadow: 0 2px 10px rgba(226,233,240,.95); }
+  .hero-mark {
+    position: absolute; right: max(24px, calc((100vw - var(--max)) / 2)); top: 30svh;
+    display: flex; align-items: center; gap: 22px;
+    transform: translate3d(calc(var(--e) * 6vw), calc(var(--e) * -18svh), 0);
+    opacity: calc(1 - var(--e) * 3.4);
+  }
+  .hero-mark b { font: 500 clamp(30px, 3.2vw, 46px)/1 var(--grot); letter-spacing: -.02em; }
+  .hero-mark .cap { color: var(--ink-2); }
+  .hero-credit { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; text-align: center; color: var(--ink-2); opacity: calc(1 - var(--e) * 3); }
+  .hero .spark { opacity: calc(1 - var(--e)); }
+  .spark.tl { left: 22px; top: 84px; } .spark.tr { right: 22px; top: 84px; }
+  .spark.bl { left: 22px; bottom: 22px; } .spark.br { right: 22px; bottom: 22px; }
+
+  .hero-video {
+    position: absolute; left: 50%; top: 50%; z-index: 3;
+    width: min(100vw, 177.78svh); aspect-ratio: 16 / 9;
+    transform: translate3d(-50%, -50%, 0) translate3d(0, calc((1 - var(--e)) * var(--y0)), 0) scale(calc(var(--s0) + (1 - var(--s0)) * var(--e)));
+    border-radius: calc((1 - var(--e)) * 36px);
+    overflow: hidden; background: #000;
+    box-shadow: 0 50px 100px -30px rgba(4,12,24,.75);
+  }
+  .hero-video::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 2px rgba(255,255,255,.28), inset 0 3px 0 rgba(255,255,255,.45); opacity: calc(1 - var(--e) * 1.3); }
+  .hero-video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* 聲音開關：玻璃軌道＋會滑動的玻璃旋鈕（參考第一張參考圖） */
+  .sound {
+    position: absolute; z-index: 7; right: max(16px, calc((100vw - var(--max)) / 2)); bottom: 24px;
+    width: 220px; height: 58px; padding: 0; border-radius: 999px; cursor: pointer; color: var(--sc-ink);
+    font: 500 14px/1 var(--hei); letter-spacing: .14em;
+  }
+  .sound .knob {
+    position: absolute; left: 6px; top: 6px; width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 25%, rgba(255,255,255,.45), rgba(255,255,255,.08) 60%), rgba(20,40,70,.35);
+    border: 1px solid rgba(255,255,255,.45);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset -3px -4px 8px rgba(120,170,255,.35), 0 6px 14px -6px rgba(0,0,0,.6);
+    transition: translate 620ms var(--spring);
+  }
+  .sound .knob svg { width: 20px; height: 20px; }
+  .sound .txt { position: absolute; top: 50%; translate: 0 -50%; left: 66px; transition: left 420ms var(--sc-ease-out); white-space: nowrap; }
+  .sound[aria-pressed="true"] .knob { translate: 162px 0; }
+  .sound[aria-pressed="true"] .txt { left: 30px; }
+
+  /* ---------- 影片主角 ---------- */
+  .lead { padding: clamp(110px, 14vw, 180px) 0 clamp(60px, 7vw, 90px); }
+  .lead-card { border-radius: 28px; padding: clamp(28px, 4vw, 52px) clamp(24px, 5vw, 64px); display: grid; grid-template-columns: minmax(180px, .5fr) 1fr; gap: clamp(20px, 4vw, 56px); align-items: end; margin: 0; }
+  .lead-card .who b { display: block; font: 500 clamp(44px, 5.6vw, 76px)/1 var(--grot); letter-spacing: -.03em; }
+  .lead-card .who span { display: block; margin-top: 10px; font: 500 clamp(16px, 1.7vw, 19px)/1.4 var(--hei); letter-spacing: .14em; color: var(--ink-2); }
+  .lead-card .who .cap { margin-bottom: 18px; color: var(--ink-3); }
+  .lead-card blockquote { margin: 0; font: 500 clamp(20px, 2.4vw, 30px)/1.65 var(--song); letter-spacing: .03em; text-wrap: balance; }
+
+  /* ---------- 區塊標題：海報式左右兩欄 ---------- */
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin: 0 0 clamp(28px, 4vw, 48px); }
+  .head h2 { margin: 0; font: 700 clamp(30px, 4.2vw, 52px)/1.1 var(--hei); letter-spacing: .02em; }
+  .head h2 .ital { display: block; font-size: .62em; color: var(--ink-2); margin-bottom: 6px; }
+  .head .cap { color: var(--ink-2); text-align: right; }
+
+  /* ---------- 成果一覽 ---------- */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .stat { border-radius: 22px; padding: clamp(26px, 3.2vw, 40px) clamp(18px, 2.4vw, 30px) clamp(22px, 2.6vw, 30px); }
+  .stat .num { font: 500 clamp(46px, 6vw, 76px)/1 var(--grot); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .odo { display: inline-flex; vertical-align: bottom; }
+  .odo .col { display: inline-block; height: 1.04em; overflow: hidden; }
+  .odo .reel { display: block; will-change: transform; }
+  .odo .reel span, .odo .sep { display: block; height: 1.04em; line-height: 1.04em; }
+  .odo .sep { display: inline-block; }
+  .stat .num small { font: 500 .34em/1 var(--hei); letter-spacing: .08em; margin-left: .25em; }
+  .stat .who { margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(19,32,47,.12); font: 500 15px/1.5 var(--hei); letter-spacing: .06em; }
+  .stat .what { font: 400 13px/1.5 var(--hei); color: var(--ink-2); letter-spacing: .1em; }
+
+  /* ---------- 學員故事 ---------- */
+  .stories { padding-top: clamp(110px, 13vw, 170px); }
+  .story { padding: clamp(56px, 8vw, 104px) 0; }
+  .story:first-of-type { padding-top: 0; }
+  .story h3 { font: 500 clamp(32px, 4.6vw, 52px)/1.25 var(--song); margin: 0 0 8px; letter-spacing: .04em; }
+  .story h3 .en { font: italic 400 1.04em/1 var(--ital); letter-spacing: 0; }
+  .result { margin: 0; font: 500 clamp(15px, 1.8vw, 18px)/1.5 var(--hei); letter-spacing: .14em; }
+  .note { margin: 6px 0 0; font: 400 13px/1.5 var(--hei); letter-spacing: .12em; color: var(--ink-2); }
+  .quote { margin: 26px 0 0; padding: 18px 24px; border-radius: 18px; font: 500 clamp(16px, 1.8vw, 19px)/1.7 var(--song); }
+  .quote p { margin: 0; text-wrap: balance; }
+  .quote cite { display: block; margin-top: 8px; font: 400 12px/1.5 var(--hei); font-style: normal; letter-spacing: .14em; color: var(--ink-3); }
+
+  .story.wide .visual { margin: 0 0 clamp(26px, 3vw, 40px); }
+  .story.wide .copy { display: grid; grid-template-columns: 1fr minmax(0, 560px); gap: 24px 48px; align-items: end; }
+  .story.wide .copy .quote { margin: 0; }
+  .story.split { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(28px, 5vw, 80px); align-items: center; }
+  .story.split.flip .visual { order: 2; }
+
+  .pane { border-radius: var(--radius); padding: 10px; }
+  .pane > .shot { border-radius: calc(var(--radius) - 9px); overflow: hidden; background: #000; position: relative; transform: translateZ(20px); }
+  .stack { display: grid; gap: 16px; }
+  .stack.offset .pane:nth-child(2) { width: 82%; margin-left: auto; margin-top: -8%; }
+  .tall { max-height: 540px; }
+  .tall.short { max-height: 400px; }
+  .tall::after { content: ""; position: absolute; inset: auto 0 0; height: 70px; background: linear-gradient(transparent, rgba(0,0,0,.85)); }
+
+  /* ---------- Paul 經營的帳號 ---------- */
+  .own { padding: clamp(110px, 13vw, 170px) 0 0; }
+  .own-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .own-grid figure { margin: 0; }
+  .own-grid figcaption { margin-top: 16px; display: flex; justify-content: space-between; align-items: baseline; font: 500 14px/1.4 var(--hei); letter-spacing: .1em; color: var(--ink-2); }
+  .own-grid figcaption b { font: 500 30px/1 var(--grot); letter-spacing: -.03em; color: var(--sc-ink); font-variant-numeric: tabular-nums; }
+  .own-grid figcaption b small { font: 500 13px/1 var(--hei); letter-spacing: .08em; margin-left: 4px; }
+
+  /* ---------- 助教 ZION ---------- */
+  .team { padding: clamp(110px, 13vw, 170px) 0 clamp(80px, 10vw, 130px); }
+  .zion { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(24px, 5vw, 64px); align-items: end; border-radius: 30px; overflow: hidden; padding: clamp(28px, 4vw, 52px) clamp(20px, 4vw, 60px) 0; }
+  .zion .portrait img { width: 100%; max-width: 460px; margin: 0 auto; -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); }
+  .zion .copy { padding-bottom: clamp(28px, 4vw, 56px); }
+  .zion h3 { margin: 0 0 8px; font: 600 clamp(40px, 5.6vw, 68px)/1 var(--grot); letter-spacing: -.03em; }
+  .zion h3 small { font: 700 .5em/1 var(--hei); letter-spacing: .1em; margin-right: .4em; vertical-align: .2em; }
+  .zion .result { color: var(--ink-2); font-size: clamp(14px, 1.6vw, 16px); letter-spacing: .1em; }
+  .zion .figs { display: flex; gap: clamp(24px, 4vw, 48px); margin: 28px 0 8px; }
+  .zion .figs div { font: 400 13px/1.5 var(--hei); letter-spacing: .1em; color: var(--ink-2); }
+  .zion .figs b { display: block; font: 500 clamp(34px, 4.4vw, 52px)/1.1 var(--grot); color: var(--sc-ink); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .zion .figs b small { font: 500 .4em/1 var(--hei); letter-spacing: .08em; }
+  .zion .body { margin-top: 18px; font: 400 clamp(15px, 1.6vw, 16px)/1.85 var(--hei); }
+  .zion .body p { margin: 0 0 12px; }
+
+
+  /* ---------- 結尾：海報式 ---------- */
+  .closing { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 32px; padding: clamp(80px, 10vw, 140px) 0 0; }
+  .closing h2 { margin: 0; font: 600 clamp(88px, 17vw, 250px)/.88 var(--grot); letter-spacing: -.055em; }
+  .closing h2 i { display: block; font: italic 400 .3em/1.1 var(--ital); letter-spacing: 0; color: var(--ink-2); margin-top: .2em; }
+  .closing .cap { color: var(--ink-2); max-width: 15em; }
+  .closing .spark.tl { top: 0; left: 0; } .closing .spark.tr { top: 0; right: 0; } .closing .spark.bl { bottom: 0; left: 0; } .closing .spark.br { bottom: 0; right: 0; }
+  .end-scene { position: relative; z-index: 1; height: calc(108vw * 860 / 2400); overflow: hidden; --q: 0; margin-top: -2vw; }
+  .end-rock { position: absolute; left: -4vw; right: -4vw; bottom: 0; transform: translate3d(0, calc((1 - var(--q)) * 22%), 0); }
+  .end-rock img { width: 100%; height: auto; display: block; }
+  .end-rock .lit { opacity: var(--q); }
+  .pebbles { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  /* 學員故事段：左右兩側落石，堆在畫面底部 */
+  .scree { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+  .scree .pebble { filter: drop-shadow(0 3px 3px rgba(10,16,24,.35)); }
+  .pebble { position: absolute; left: 0; top: 0; will-change: transform, opacity; filter: drop-shadow(0 2px 2px rgba(10,16,24,.35)); }
+  .end-scene footer { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 2; text-align: center; color: rgba(246,240,230,.78); }
+
+  /* ---------- 手機：另外構圖 ---------- */
+  @media (max-width: 760px) {
+    .topbar { top: 10px; padding: 7px 7px 7px 18px; }
+    .topbar .tag { font-size: 12px; padding: 10px 13px; }
+    .hero { --y0: 13svh; --s0: 1; }
+    .rock.tl { width: 150vw; left: -62vw; top: -5svh; }
+    .rock.r { width: 100vw; right: -52vw; top: 42svh; }
+    .rock.b { left: -60vw; right: -60vw; bottom: -4svh; }
+    .hero-title { top: 21svh; left: 20px; }
+    .hero-title h1 { font-size: clamp(38px, 11.4vw, 54px); }
+    .hero-mark { top: 35svh; bottom: auto; left: 20px; right: auto; gap: 14px; }
+    .hero-mark b { font-size: 26px; }
+    .hero-credit { display: none; }
+    .spark.tl, .spark.tr { top: 78px; }
+    .hero-video {
+      width: 100vw; height: 70svh; aspect-ratio: auto; border-radius: 0;
+      transform: translate3d(-50%, -50%, 0) translate3d(0, calc((1 - var(--e)) * var(--y0)), 0);
+      clip-path: inset(calc((1 - var(--e)) * (35svh - 28.125vw + 1px)) calc((1 - var(--e)) * 16px) round calc((1 - var(--e)) * 18px));
+    }
+    .hero-video::after { display: none; }
+    .hero-video video { position: absolute; left: 50%; top: 50%; width: calc(70svh * 16 / 9); height: 70svh; max-width: none; translate: -50% -50%; transform: scale(calc(var(--k, 1) + (1 - var(--k, 1)) * var(--e))); }
+    .sound { left: 50%; right: auto; translate: -50% 0; bottom: max(22px, 5svh); }
+    .lead-card { grid-template-columns: 1fr; }
+    .head { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .head .cap { text-align: left; }
+    .stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat { padding: 22px 16px 18px; border-radius: 18px; }
+    .stat .num { font-size: clamp(34px, 10.5vw, 44px); white-space: nowrap; }
+    .stat .who { margin-top: 16px; font-size: 13px; }
+    .story.wide .copy { grid-template-columns: 1fr; }
+    .story.split { grid-template-columns: 1fr; }
+    .story.split.flip .visual { order: 0; }
+    .pane { padding: 7px; border-radius: 18px; }
+    .pane > .shot { border-radius: 12px; }
+    .tall { max-height: 440px; } .tall.short { max-height: 300px; }
+    .own-grid { grid-template-columns: 1fr; gap: 36px; }
+    .zion { grid-template-columns: 1fr; padding-top: 28px; }
+    .zion .copy { order: -1; padding-bottom: 0; }
+    .zion .portrait img { max-width: 330px; }
+    .closing { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- 減少動態 ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    .rock.b .lit, .end-rock .lit { opacity: 1 !important; }
+    .end-rock { transform: none !important; }
+    .hero { height: auto !important; --e: 0 !important; }
+    .hero-stage { position: relative !important; height: auto !important; min-height: 100svh; padding: 120px 0 40px; }
+    .hero-video { position: relative; left: auto; top: auto; transform: none; width: min(var(--max), 100% - 32px); height: auto; aspect-ratio: 16 / 9; clip-path: none; margin: 46svh auto 0; border-radius: var(--radius); }
+    .hero-video video { position: static; width: 100%; height: 100%; translate: none; transform: none !important; }
+    .sound, .hero-credit { display: none; }
+    .glass::after { display: none; }
+    .pop { opacity: 1; translate: none; filter: none; clip-path: none; transition: none; }
+    .sky::before, .sky .haze { transform: none; }
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background: rgba(22,48,82,.88); }
+  }
+</style>
+</head>
+<body>
+
+
+<div class="scree" aria-hidden="true"></div>
+<div class="sky" aria-hidden="true"><div class="haze"></div><div class="vig"></div></div>
+<div class="sc-grain film" aria-hidden="true"></div>
+
+<header class="topbar glass">
+  <span class="brand">Unplug<i>.</i></span>
+  <span class="tag">客戶見證</span>
+</header>
+
+<main>
+  <!-- HERO：影片（16:9）。換影片：替換 assets/testimonial-1080.mp4 與 testimonial-720.mp4 -->
+  <section class="hero" data-sc-act="pin" data-sc-span="2.6" aria-label="見證影片">
+    <div class="hero-stage" data-sc-stage>
+      <div class="rock tl" aria-hidden="true"><img src="assets/rock-tl.webp" width="2184" height="676" alt=""></div>
+      <div class="rock r" aria-hidden="true"><img src="assets/rock-r.webp" width="1890" height="854" alt=""></div>
+      <div class="rock b" aria-hidden="true"><img src="assets/rock-bottom-shade.webp" width="2400" height="860" alt=""><img class="lit" src="assets/rock-bottom-lit.webp" width="2400" height="860" alt=""><div class="pebbles" data-range="0.74 0.88|0.04 0.2"></div></div>
+
+      <div class="hero-video">
+        <video id="testimonialVideo" autoplay muted loop playsinline preload="metadata" poster="assets/video-poster.jpg" aria-label="學員見證影片：Eve 色彩風格顧問">
+          <source src="assets/testimonial-720.mp4" type="video/mp4" media="(max-width: 760px)">
+          <source src="assets/testimonial-1080.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div class="hero-copy">
+        <div class="hero-title">
+          <span class="over">Client Stories</span>
+          <h1>變現高單價產品</h1>
+        </div>
+        <div class="hero-mark"><b>Unplug</b><span class="cap">Testimonials<br>學員見證</span></div>
+      </div>
+      <span class="spark tl"></span><span class="spark tr"></span><span class="spark bl"></span><span class="spark br"></span>
+
+      <button class="sound glass" id="soundBtn" type="button" aria-pressed="false" aria-label="開聲音觀看">
+        <span class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor"/><path id="soundWave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" opacity=".35"/></svg></span>
+        <span class="txt">開聲音觀看</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="wrap lead">
+    <figure class="lead-card glass pop">
+      <figcaption class="who"><p class="cap">In the video</p><b>Eve</b><span>色彩風格顧問</span></figcaption>
+      <blockquote>「感謝 Paul 與 ZION 給我更多的勇氣與策略來推動事業。」</blockquote>
+    </figure>
+  </section>
+
+  <section class="wrap" aria-labelledby="t-stats">
+    <div class="head">
+      <h2 id="t-stats"><span class="ital">Results</span>成果一覽</h2>
+      <p class="cap">Real numbers<br>from real students</p>
+    </div>
+    <div class="stats" id="stats">
+      <div class="stat glass pop" style="--d:0ms"><div class="num"><span class="cnt" data-to="21">21</span><small>萬</small></div><div class="who">身心靈導師 Pinky</div><div class="what">單月成交</div></div>
+      <div class="stat glass pop" style="--d:90ms"><div class="num"><span class="cnt" data-to="68">68</span><small>萬</small></div><div class="who">香港婚禮攝影師</div><div class="what">單月營收</div></div>
+      <div class="stat glass pop" style="--d:180ms"><div class="num"><span class="cnt" data-to="42">42</span><small>萬</small></div><div class="who">社交筆記</div><div class="what">單場發售營收</div></div>
+      <div class="stat glass pop" style="--d:0ms"><div class="num"><span class="cnt" data-to="4">4</span><small>萬</small></div><div class="who">英國中文老師 CJ</div><div class="what">第三支影片突破</div></div>
+      <div class="stat glass pop" style="--d:90ms"><div class="num"><span class="cnt" data-to="5000">5,000</span><small>讚</small></div><div class="who">醫師團隊</div><div class="what">第三篇貼文破</div></div>
+      <div class="stat glass pop" style="--d:180ms"><div class="num"><span class="cnt" data-to="100">100</span><small>萬</small></div><div class="who">Eson 故事行銷</div><div class="what">純自然流量突破</div></div>
+    </div>
+  </section>
+
+  <section class="wrap stories" aria-labelledby="t-stories">
+    <div class="head">
+      <h2 id="t-stories"><span class="ital">Stories</span>學員故事</h2>
+    </div>
+
+    <article class="story wide" data-sc-act="flow">
+      <div class="visual" data-sc-parallax="-0.7"><div class="pane glass pop"><div class="shot"><img src="assets/pinky.jpg" width="1480" height="862" alt="Pinky 的 LINE 對話、影片畫面與 IG 帳號截圖" loading="lazy"></div></div></div>
+      <div class="copy" data-sc-in>
+        <div><h3>身心靈導師 <span class="en">Pinky</span></h3><p class="result">單月成交21萬</p></div>
+        <blockquote class="quote glass"><p>「我剛剛成交了 🥹 好感動，好謝謝你耶，幫助我很多。」</p><cite>LINE 對話截圖節錄</cite></blockquote>
+      </div>
+    </article>
+
+    <article class="story wide" data-sc-act="flow">
+      <div class="visual" data-sc-parallax="-0.7"><div class="pane glass pop"><div class="shot"><img src="assets/hk-photographer.png" width="1588" height="852" alt="香港婚禮攝影師的 IG 版面、社群貼文「賺了68萬台幣」與帳號截圖" loading="lazy"></div></div></div>
+      <div class="copy" data-sc-in>
+        <div><h3>香港婚禮攝影師</h3><p class="result">單月68萬營收</p></div>
+        <blockquote class="quote glass"><p>「我是教攝影的，也教學生如何透過攝影賺錢。」</p><cite>社群貼文截圖節錄</cite></blockquote>
+      </div>
+    </article>
+
+    <article class="story split">
+      <div class="visual"><div class="pane glass pop"><div class="shot"><img src="assets/social-note.jpg" width="1100" height="930" alt="social_note_ IG 帳號截圖，4.6萬位粉絲" loading="lazy"></div></div></div>
+      <div class="copy" data-sc-in>
+        <h3>社交筆記</h3>
+        <p class="result">單場發售 42萬營收</p>
+        <blockquote class="quote glass"><p>「Zion 協助發售的策略超級有效。」</p></blockquote>
+      </div>
+    </article>
+
+    <article class="story split flip">
+      <div class="visual">
+        <div class="stack offset">
+          <div class="pane glass pop"><div class="shot"><img src="assets/cara-chat-2.jpg" width="1100" height="850" alt="CARA 的 LINE 對話：已收到轉帳、成績來的很快" loading="lazy"></div></div>
+          <div class="pane glass pop" style="--d:160ms"><div class="shot"><img src="assets/cara-chat-1.jpg" width="1050" height="304" alt="CARA 的訊息：我有成交囉～" loading="lazy"></div></div>
+        </div>
+      </div>
+      <div class="copy" data-sc-in>
+        <h3>商業英文教練 <span class="en">CARA</span></h3>
+        <p class="result">第一個月成交兩個高單價客戶</p>
+        <blockquote class="quote glass"><p>「Paul 我有成交囉。」</p></blockquote>
+      </div>
+    </article>
+
+    <article class="story wide" data-sc-act="flow">
+      <div class="visual" data-sc-parallax="-0.7"><div class="pane glass pop"><div class="shot"><img src="assets/cj.jpg" width="1590" height="840" alt="英國中文老師 CJ 的 IG 帳號前後對照與影片截圖" loading="lazy"></div></div></div>
+      <div class="copy" data-sc-in>
+        <div><h3>英國中文老師 <span class="en">CJ</span></h3><p class="result">第三支影片突破4萬</p></div>
+      </div>
+    </article>
+
+    <article class="story split">
+      <div class="visual">
+        <div class="stack">
+          <div class="pane glass pop"><div class="shot"><img src="assets/eson-profile.jpg" width="1100" height="742" alt="Eson｜故事演說家 IG 帳號截圖" loading="lazy"></div></div>
+          <div class="pane glass pop" style="--d:140ms"><div class="shot tall short"><img src="assets/eson-grid.jpg" width="900" height="1584" alt="Eson 的短影音列表截圖" loading="lazy"></div></div>
+        </div>
+      </div>
+      <div class="copy" data-sc-in>
+        <h3><span class="en">Eson</span> 故事行銷</h3>
+        <p class="result">純自然流量</p>
+        <p class="note">（突破百萬）</p>
+      </div>
+    </article>
+
+    <article class="story split flip">
+      <div class="visual"><div class="pane glass pop"><div class="shot tall"><img src="assets/doctor-threads.jpg" width="900" height="990" alt="醫師團隊的 Threads 貼文截圖，5,634 個讚" loading="lazy"></div></div></div>
+      <div class="copy" data-sc-in>
+        <h3>醫師團隊</h3>
+        <p class="result">第三篇貼文破五千讚</p>
+      </div>
+    </article>
+
+    <article class="story split">
+      <div class="visual"><div class="pane glass pop"><div class="shot"><img src="assets/makeup-ig.jpg" width="900" height="1368" alt="Mora 的 IG 帳號截圖" loading="lazy"></div></div></div>
+      <div class="copy" data-sc-in>
+        <h3><span class="en">Mora</span></h3>
+        <p class="result">實體課程2026預約額滿</p>
+        <p class="note">（不透過流量）</p>
+        <blockquote class="quote glass"><p>「我 12 月底的線下課程已經約滿了，謝謝你。」</p></blockquote>
+      </div>
+    </article>
+  </section>
+
+  <section class="wrap own" aria-labelledby="t-own">
+    <div class="head">
+      <h2 id="t-own"><span class="ital">Our own</span>Paul 經營的帳號</h2>
+    </div>
+    <div class="own-grid">
+      <figure>
+        <div data-sc-act="flow"><div class="pane glass" data-sc-reveal="left" data-sc-reveal-at="0.12 0.42"><div class="shot"><img src="assets/paul-lu.jpg" width="1100" height="544" alt="Paul Lu IG 帳號截圖，1.1萬位粉絲" loading="lazy"></div></div></div>
+        <figcaption><span>Paul Lu</span><b><span data-sc-count="0 1.1" data-sc-count-ms="1300">1.1</span><small>萬位粉絲</small></b></figcaption>
+      </figure>
+      <figure>
+        <div data-sc-act="flow"><div class="pane glass" data-sc-reveal="right" data-sc-reveal-at="0.18 0.48"><div class="shot"><img src="assets/wearewuyo.jpg" width="1100" height="878" alt="wearewuyo（無憂）IG 帳號截圖，4.5萬位粉絲" loading="lazy"></div></div></div>
+        <figcaption><span>無憂 wearewuyo</span><b><span data-sc-count="0 4.5" data-sc-count-ms="1500">4.5</span><small>萬位粉絲</small></b></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap team" aria-labelledby="t-team">
+    <div class="head">
+      <h2 id="t-team"><span class="ital">Team</span>團隊</h2>
+    </div>
+    <div class="zion glass pop">
+      <div class="portrait" data-sc-act="flow"><div data-sc-parallax="-1.1"><img src="assets/zion-cutout.png" width="644" height="565" alt="助教 Zion 人像" loading="lazy"></div></div>
+      <div class="copy">
+        <h3><small>助教</small>ZION</h3>
+        <p class="result">協助你銷售（過去操盤累積超過7位數）</p>
+        <div class="figs">
+          <div><b><span data-sc-count="0 12" data-sc-count-ms="1200">12</span><small> 位</small></b>線上創作者</div>
+          <div><b><span data-sc-count="0 200" data-sc-count-ms="1500">200</span>–<span data-sc-count="0 417" data-sc-count-ms="1700">417</span>%</b>平均每月營收提升</div>
+        </div>
+        <div class="body">
+          <p>我叫做 Zion，專門幫助國內外大型的創作者，在不影響既有粉絲觀感下，創建他們的數位產品、實體產品，並規劃一系列的產品銷售流程。</p>
+          <p>目前協助 12 位線上創作者，平均提升每月的營收 200 – 417%，提升他們品牌的銷售量。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap closing" aria-label="Unplug">
+    <span class="spark tl"></span><span class="spark tr"></span><span class="spark bl"></span><span class="spark br"></span>
+    <h2>Unplug<i>Client Stories</i></h2>
+    <p class="cap">Stories told by our students<br>學員見證</p>
+  </section>
+</main>
+
+<div class="end-scene" aria-hidden="false">
+  <div class="end-rock" aria-hidden="true"><img src="assets/rock-bottom-shade.webp" width="2400" height="860" alt="" loading="lazy"><img class="lit" src="assets/rock-bottom-lit.webp" width="2400" height="860" alt="" loading="lazy"><div class="pebbles" data-range="0.40 0.58"></div></div>
+  <footer class="cap">Unplug ©2026</footer>
+</div>
+
+<script src="scrollcraft.js"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var hero = document.querySelector('.hero');
+  var video = document.getElementById('testimonialVideo');
+  var btn = document.getElementById('soundBtn');
+  var sky = document.querySelector('.sky');
+
+  if (reduce) {
+    hero.removeAttribute('data-sc-act');
+    video.removeAttribute('autoplay');
+    video.pause();
+    video.controls = true;
+  }
+
+  ScrollCraft.mount(document);
+
+  // ---- 聲音開關：旋鈕滑到右邊＝有聲音 ----
+  btn.addEventListener('click', function () {
+    var wave = document.getElementById('soundWave'), txt = btn.querySelector('.txt');
+    if (video.muted) {
+      video.muted = false; video.currentTime = 0; video.play();
+      btn.setAttribute('aria-pressed', 'true'); btn.setAttribute('aria-label', '關閉聲音');
+      txt.textContent = '關閉聲音'; wave.setAttribute('opacity', '1');
+    } else {
+      video.muted = true;
+      btn.setAttribute('aria-pressed', 'false'); btn.setAttribute('aria-label', '開聲音觀看');
+      txt.textContent = '開聲音觀看'; wave.setAttribute('opacity', '.35');
+    }
+  });
+
+  if ('IntersectionObserver' in window && !reduce) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { if (video.muted) video.play().catch(function () {}); }
+        else video.pause();
+      });
+    }, { threshold: 0.05 }).observe(video);
+  }
+
+  // ---- 玻璃進場：浮上來並回彈 ----
+  var pops = [].slice.call(document.querySelectorAll('.pop'));
+  if (reduce || !('IntersectionObserver' in window)) {
+    pops.forEach(function (el) { el.classList.add('is-in'); });
+  } else {
+    var pio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { var t = e.target; t.classList.add('is-in'); pio.unobserve(t); setTimeout(function () { t.classList.add('settled'); }, 1500 + (parseFloat(t.style.getPropertyValue('--d')) || 0)); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    pops.forEach(function (el) { pio.observe(el); });
+  }
+
+  // ---- 玻璃：游標柔光＋捲動反光帶（不傾斜） ----
+  var glasses = [].slice.call(document.querySelectorAll('.glass')).filter(function (el) {
+    return !el.classList.contains('topbar') && !el.classList.contains('sound');
+  });
+  glasses.forEach(function (el) {
+    el._s = { sheen: -999 };
+    if (finePointer && !reduce) {
+      el.addEventListener('pointermove', function (ev) {
+        var r = el.getBoundingClientRect();
+        var x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+        el.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+        el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+        el.style.setProperty('--hov', '1');
+      });
+      el.addEventListener('pointerleave', function () { el.style.setProperty('--hov', '0'); });
+    }
+  });
+
+
+  // ---- 成果一覽：數字滾輪。每一位數像轉輪一樣捲到定位，每次捲進畫面都重轉，沒有回彈 ----
+  (function () {
+    var box = document.getElementById('stats');
+    var nums = [].slice.call(box.querySelectorAll('.cnt'));
+    var reels = [];
+    nums.forEach(function (el, ni) {
+      var txt = el.textContent.trim();
+      el.setAttribute('aria-label', txt);
+      el.textContent = '';
+      var odo = document.createElement('span'); odo.className = 'odo'; odo.setAttribute('aria-hidden', 'true');
+      var digits = txt.split('');
+      var di = 0;
+      digits.forEach(function (ch) {
+        if (!/\d/.test(ch)) { var sp = document.createElement('span'); sp.className = 'sep'; sp.textContent = ch; odo.appendChild(sp); return; }
+        var col = document.createElement('span'); col.className = 'col';
+        var reel = document.createElement('span'); reel.className = 'reel';
+        for (var k = 0; k < 20; k++) { var d = document.createElement('span'); d.textContent = k % 10; reel.appendChild(d); }
+        col.appendChild(reel); odo.appendChild(col);
+        reels.push({ el: reel, to: +ch + 10, delay: (ni % 3) * 110 + di * 90 + 200 });
+        di++;
+      });
+      el.appendChild(odo);
+    });
+    function set(r, idx, ms, delay) {
+      r.el.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.16, 1, .3, 1) ' + delay + 'ms' : 'none';
+      r.el.style.transform = 'translate3d(0,' + (-idx * 1.04) + 'em,0)';
+    }
+    if (reduce || !('IntersectionObserver' in window)) { reels.forEach(function (r) { set(r, r.to, 0, 0); }); return; }
+    function reset() { reels.forEach(function (r) { set(r, 0, 0, 0); }); }
+    function play() { void box.offsetWidth; reels.forEach(function (r) { set(r, r.to, 1700, r.delay); }); }
+    reset();
+    var on = false;
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting && !on) { on = true; play(); }
+        else if (!e.isIntersecting && on) { on = false; reset(); }
+      });
+    }, { threshold: 0.25 }).observe(box);
+  })();
+
+  // ---- 小石子：捲動時從岩石稜線滾下來（稜線取自岩石算圖的輪廓） ----
+  var Pebbles = (function () {
+    var C = [0.1465, 0.1442, 0.1349, 0.1267, 0.1209, 0.1174, 0.1128, 0.107, 0.0988, 0.0872, 0.0791, 0.0733, 0.0744, 0.0698, 0.0663, 0.0628, 0.064, 0.064, 0.0674, 0.0709, 0.0593, 0.0488, 0.0395, 0.0349, 0.0337, 0.0337, 0.0349, 0.043, 0.0453, 0.0465, 0.0488, 0.05, 0.05, 0.0535, 0.0488, 0.0488, 0.0419, 0.0395, 0.036, 0.0349, 0.0349, 0.0291, 0.0267, 0.0244, 0.0209, 0.0198, 0.0302, 0.0349, 0.0326, 0.0302, 0.0302, 0.036, 0.043, 0.0523, 0.0628, 0.0837, 0.0942, 0.1023, 0.1058, 0.1174, 0.1256, 0.1337, 0.1453, 0.1593, 0.1616, 0.1721, 0.1814, 0.1895, 0.1977, 0.207, 0.2163, 0.2198, 0.2279, 0.2314, 0.2349, 0.2384, 0.2453, 0.25, 0.2593, 0.2698, 0.2791, 0.293, 0.3081, 0.3186, 0.3291, 0.3314, 0.3407, 0.3523, 0.35, 0.3523, 0.357, 0.364, 0.3744, 0.3826, 0.3884, 0.4012, 0.4058, 0.4163, 0.4186, 0.4256, 0.4291, 0.436, 0.4465, 0.4605, 0.4674, 0.4744, 0.4802, 0.4895, 0.4953, 0.5035, 0.514, 0.5233, 0.5384, 0.5558, 0.5628, 0.5837, 0.5977, 0.6105, 0.6174, 0.6349, 0.6477];
+    function cy(x) { x = Math.min(Math.max(x, 0), 1) * (C.length - 1); var i = Math.floor(x), f = x - i; return C[i] + ((C[Math.min(i + 1, C.length - 1)] - C[i]) * f); }
+    var layers = [].slice.call(document.querySelectorAll('.pebbles')).map(function (el) {
+      var ranges = (el.dataset.range || '0.5 0.6').split('|').map(function (r) { return r.trim().split(' ').map(parseFloat); });
+      return { el: el, ranges: ranges, acc: 0, list: [] };
+    });
+    var G = 1500;
+    function visible(el) { var r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0; }
+    function spawn(L) {
+      var W = L.el.offsetWidth, H = L.el.offsetHeight; if (!W) return;
+      var scale = Math.max(W / 1555, .45);
+      var size = (10 + Math.random() * 14) * scale;
+      var img = document.createElement('img');
+      img.className = 'pebble'; img.alt = ''; img.src = 'assets/pebble-' + (1 + Math.floor(Math.random() * 5)) + '.webp';
+      img.style.width = size.toFixed(1) + 'px'; img.style.opacity = '0';
+      L.el.appendChild(img);
+      var rg = L.ranges[Math.floor(Math.random() * L.ranges.length)];
+      var x = (rg[0] + Math.random() * (rg[1] - rg[0])) * W;
+      var dir = cy((x + 8) / W) >= cy((x - 8) / W) ? 1 : -1;   // 往下坡的方向滾
+      L.list.push({ img: img, x: x, y: cy(x / W) * H, vx: dir * (40 + Math.random() * 60), vy: 0, air: false, r: size / 2, rot: Math.random() * 360, t: 0, W: W, H: H });
+    }
+    return {
+      feed: function (d) {
+        layers.forEach(function (L) {
+          if (!visible(L.el)) { L.acc = 0; return; }
+          L.acc += d;
+          while (L.acc > 80) { L.acc -= 80; if (L.list.length < 8) spawn(L); }
+        });
+      },
+      step: function (dt) {
+        dt = Math.min(dt, 0.05);
+        layers.forEach(function (L) {
+          for (var i = L.list.length - 1; i >= 0; i--) {
+            var p = L.list[i], W = p.W, H = p.H;
+            p.t += dt;
+            var sy = cy(p.x / W) * H;
+            if (!p.air) {
+              var h = 6, s2 = (cy((p.x + h) / W) * H - sy) / h;             // 坡度
+              p.vx += (G * s2 / Math.sqrt(1 + s2 * s2) - p.vx * 0.9) * dt;  // 重力沿坡面＋摩擦
+              var nx = p.x + p.vx * dt, ny = cy(nx / W) * H;
+              if (ny - sy > Math.abs(p.vx * dt) * 1.25 + 1.5 || nx > W || nx < 0) { p.air = true; p.vy = Math.abs(p.vx * s2); }
+              p.x = nx; p.y = p.air ? sy : ny;
+            }
+            if (p.air) {
+              p.vy += G * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+              var land = cy(p.x / W) * H;
+              if (p.x < W && p.x > 0 && p.y >= land) { p.y = land; if (p.vy > 90) { p.vy *= -0.28; } else { p.air = false; p.vy = 0; } }
+            }
+            p.rot += (p.vx * dt / Math.max(p.r, 1)) * 57.3;
+            var fade = Math.min(p.t / 0.2, 1) * (p.y > H * 0.92 || p.x > W || p.x < 0 ? Math.max(0, 1 - (p.y - H * 0.92) / 60) : 1);
+            p.img.style.opacity = fade.toFixed(2);
+            p.img.style.transform = 'translate3d(' + (p.x - p.r).toFixed(1) + 'px,' + (p.y - p.r * 1.7).toFixed(1) + 'px,0) rotate(' + p.rot.toFixed(0) + 'deg)';
+            if (p.y > H + 60 || p.t > 7 || fade <= 0 && p.t > 0.3) { p.img.remove(); L.list.splice(i, 1); }
+          }
+        });
+      }
+    };
+  })();
+
+  var endScene = document.querySelector('.end-scene');
+
+  // ---- 學員故事：像往上攀岩，左右兩側一直有小石子掉下來，堆在畫面底部 ----
+  //      往下滑石堆變多、往上滑變少；到結尾岩石時石堆淡出，交給底部的岩石
+  var Scree = (function () {
+    var layer = document.querySelector('.scree');
+    var stories = document.querySelector('.stories');
+    var G = 620, items = [], bins = [], BW = 4, W = 0, H = 0, target = 0, max = 0, mobile = false;
+    function setup() {
+      W = innerWidth; H = innerHeight; mobile = W < 760;
+      max = mobile ? 22 : 42;
+      bins = new Array(Math.ceil(W / BW) + 1).fill(0);
+      items.forEach(function (p) { p.img.remove(); }); items = [];
+    }
+    function zoneX() {
+      var side = Math.random() < .5 ? 0 : 1, zw = W * (mobile ? .16 : .12);
+      return side ? W - Math.random() * zw : Math.random() * zw;
+    }
+    function heightAt(x, r) {
+      var a = Math.max(0, Math.floor((x - r) / BW)), b = Math.min(bins.length - 1, Math.floor((x + r) / BW)), m = 0;
+      for (var i = a; i <= b; i++) m = Math.max(m, bins[i]);
+      return m;
+    }
+    function add() {
+      var size = (mobile ? 3 : 4) + Math.random() * (mobile ? 4 : 6);   // 小碎石
+      var img = document.createElement('img');
+      img.className = 'pebble'; img.alt = ''; img.src = 'assets/pebble-' + (1 + Math.floor(Math.random() * 5)) + '.webp';
+      img.style.width = size.toFixed(1) + 'px';
+      layer.appendChild(img);
+      // 從畫面左右兩側外面飛進來，拋物線落到同一側的角落
+      var landX = zoneX(), fromLeft = landX < W / 2;
+      var x0 = fromLeft ? -12 : W + 12;
+      var y0 = H * (.12 + Math.random() * .45);
+      var floor = H - heightAt(landX, size / 2);
+      var vy0 = -40 - Math.random() * 80;
+      var t = (-vy0 + Math.sqrt(vy0 * vy0 + 2 * G * Math.max(floor - y0, 10))) / G;
+      items.push({ img: img, x: x0, y: y0, vx: (landX - x0) / t, vy: vy0,
+                   r: size / 2, rot: Math.random() * 360, vr: (Math.random() - .5) * 420, state: 'fall', o: 1 });
+    }
+    function settle(p) {
+      // 往較低的一側滑一點，形成自然的小堆
+      for (var k = 0; k < 6; k++) {
+        var here = heightAt(p.x, p.r), l = heightAt(p.x - p.r, p.r), rr = heightAt(p.x + p.r, p.r);
+        if (l < here - p.r * .7) p.x -= p.r * .8; else if (rr < here - p.r * .7) p.x += p.r * .8; else break;
+      }
+      p.x = Math.min(Math.max(p.x, p.r), W - p.r);
+      var base = heightAt(p.x, p.r);
+      p.y = H - base; p.add = p.r * 1.2;
+      var a = Math.max(0, Math.floor((p.x - p.r) / BW)), b = Math.min(bins.length - 1, Math.floor((p.x + p.r) / BW));
+      p.bins = [a, b, base];
+      for (var i = a; i <= b; i++) bins[i] = Math.max(bins[i], base + p.add);
+      p.state = 'rest';
+    }
+    function remove() {
+      for (var i = items.length - 1; i >= 0; i--) {
+        var p = items[i];
+        if (p.state === 'gone') continue;
+        p.state = 'gone'; p.vy = -80 - Math.random() * 60; p.vx = (p.x < W / 2 ? -1 : 1) * (80 + Math.random() * 80);
+        if (p.bins) for (var j = p.bins[0]; j <= p.bins[1]; j++) bins[j] = Math.min(bins[j], p.bins[2]);
+        return;
+      }
+    }
+    function live() { return items.filter(function (p) { return p.state !== 'gone'; }).length; }
+    setup(); addEventListener('resize', setup);
+    var acc = 0;
+    return {
+      update: function () {
+        var r = stories.getBoundingClientRect(), er = endScene.getBoundingClientRect();
+        var start = r.top - H * .35, total = (er.top - H) - start;   // 從學員故事進場，到結尾岩石出現
+        var prog = Math.min(Math.max(-start / Math.max(r.height, 1), 0), 1);
+        if (er.top < H) prog = 1;
+        target = Math.round(prog * max);
+        var fade = Math.min(Math.max((er.top - H * .35) / (H * .45), 0), 1);
+        layer.style.opacity = (r.top < H ? fade : 0).toFixed(2);
+      },
+      step: function (dt) {
+        dt = Math.min(dt, 0.05);
+        acc += dt;
+        // 依目前進度補石子或撤石子，一次一顆，看起來像持續掉落
+        if (acc > 0.17 + Math.random() * 0.12) {
+          acc = 0;
+          var n = live();
+          if (n < target) add(); else if (n > target) remove();
+        }
+        for (var i = items.length - 1; i >= 0; i--) {
+          var p = items[i];
+          if (p.state === 'fall') {
+            p.vy += G * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+            var floor = H - heightAt(p.x, p.r);
+            if (p.y >= floor) {
+              if (p.vy > 200) { p.y = floor; p.vy *= -0.22; p.vx *= .35; } else settle(p);
+            }
+          } else if (p.state === 'gone') {
+            p.vy += G * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vx * dt; p.o -= dt * 2.2;
+            if (p.o <= 0 || p.y > H + 60) { p.img.remove(); items.splice(i, 1); continue; }
+            p.img.style.opacity = p.o.toFixed(2);
+          }
+          if (p.state !== 'rest' || !p.drawn) {
+            p.img.style.transform = 'translate3d(' + (p.x - p.r).toFixed(1) + 'px,' + (p.y - p.r * 2).toFixed(1) + 'px,0) rotate(' + p.rot.toFixed(0) + 'deg)';
+            if (p.state === 'rest') p.drawn = true;
+          }
+        }
+      }
+    };
+  })();
+  var heroTop = 0, heroTravel = 1, vh = innerHeight, docMax = 1;
+  function measure() {
+    vh = innerHeight;
+    var r = hero.getBoundingClientRect();
+    heroTop = r.top + scrollY;
+    heroTravel = Math.max(r.height - vh, 1);
+    docMax = Math.max(document.documentElement.scrollHeight - vh, 1);
+    var hv = document.querySelector('.hero-video');
+    var k = hv.offsetWidth / (hv.offsetHeight * 16 / 9);
+    hero.style.setProperty('--k', (k < 1 ? k : 1).toFixed(4));
+  }
+  function easeInOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+  var lastY = -1, lastT = performance.now();
+  function tick(now) {
+    var y = scrollY;
+    var dt = Math.min((now - lastT) / 16.67, 3); lastT = now;
+    var dy = lastY < 0 ? 0 : y - lastY;
+    if (!reduce && dy) Pebbles.feed(Math.abs(dy));
+    if (!reduce) { Pebbles.step(dt / 60); Scree.step(dt / 60); }
+    if (y !== lastY) {
+      if (!reduce) {
+        var p = Math.min(Math.max((y - heroTop) / heroTravel, 0), 1);
+        hero.style.setProperty('--e', easeInOut(Math.min(p / 0.62, 1)).toFixed(4));
+        sky.style.setProperty('--scroll', (y / docMax).toFixed(4));
+        var er = endScene.getBoundingClientRect();
+        var q = Math.min(Math.max((vh - er.top) / er.height, 0), 1);
+        endScene.style.setProperty('--q', (q * q * (3 - 2 * q)).toFixed(4));
+        Scree.update();
+      }
+      lastY = y;
+    }
+    if (!reduce) {
+      for (var i = 0; i < glasses.length; i++) {
+        var el = glasses[i], s = el._s, r = el.getBoundingClientRect();
+        if (r.bottom < -80 || r.top > vh + 80) continue;
+        var t = Math.min(Math.max((vh - r.top) / (vh + r.height), 0), 1);
+        var pos = -30 + t * 160;
+        if (Math.abs(pos - s.sheen) > 0.4) { el.style.setProperty('--sheen', pos.toFixed(1) + '%'); s.sheen = pos; }
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  addEventListener('resize', function () { measure(); lastY = -1; });
+  addEventListener('load', function () { measure(); lastY = -1; });
+  measure();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
